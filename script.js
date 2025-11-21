@@ -221,6 +221,9 @@ let startTime;
 let timerInterval;
 let isTimerRunning = false;
 
+// 音声用変数
+let voices = [];
+
 const cardElement = document.getElementById('flashcard');
 const categoryEl = document.getElementById('category');
 const questionEl = document.getElementById('question');
@@ -230,22 +233,50 @@ const explanationEl = document.getElementById('explanation');
 const progressEl = document.getElementById('progress');
 const timerEl = document.getElementById('timer');
 
-// 音声再生機能 (Web Speech API)
+// ■■■ 音声ロード処理 (ここが重要) ■■■
+function loadVoices() {
+    // ブラウザから使える音声リストを取得
+    voices = window.speechSynthesis.getVoices();
+}
+
+// Chromeなどは非同期で読み込まれるためイベントリスナが必要
+loadVoices();
+if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// ■■■ 音声再生機能 (ネイティブ指定版) ■■■
 function playAudio(event) {
-    // カードが裏返るのを防ぐ
     if(event) event.stopPropagation();
 
     const text = cardData[currentIndex].question;
-    
-    // ブラウザの読み上げ機能を利用
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US'; // 英語（アメリカ）
-    utterance.rate = 0.9; // 少しゆっくりめ
-    
-    // 既存の読み上げをキャンセルして再生
-    window.speechSynthesis.cancel();
+
+    // 音声リストからネイティブの英語ボイスを優先的に探す
+    // 優先順: 1. Google US English (Chrome), 2. Samantha (Mac), 3. Microsoft Zira (Win), 4. その他 en-US
+    const englishVoice = voices.find(v => v.name.includes('Google US English')) 
+                      || voices.find(v => v.name.includes('Samantha'))
+                      || voices.find(v => v.name.includes('Microsoft Zira'))
+                      || voices.find(v => v.lang === 'en-US')
+                      || voices.find(v => v.lang.startsWith('en'));
+
+    // 見つかった場合、そのボイスをセット
+    if (englishVoice) {
+        utterance.voice = englishVoice;
+        utterance.lang = englishVoice.lang; // 言語設定も同期
+    } else {
+        // 見つからない場合はデフォルト設定
+        utterance.lang = 'en-US';
+    }
+
+    utterance.rate = 0.9; // 少し聞き取りやすく
+    utterance.pitch = 1.0;
+
+    window.speechSynthesis.cancel(); // 再生中の音声を停止
     window.speechSynthesis.speak(utterance);
 }
+
+// --- 以下、タイマーやカード操作は前回と同じ ---
 
 function startTimer() {
     if (timerInterval) clearInterval(timerInterval);
@@ -287,15 +318,15 @@ function updateCard() {
         
         categoryEl.textContent = data.category;
         questionEl.textContent = data.question;
-        pronunciationEl.textContent = data.pronunciation; // 発音記号
+        pronunciationEl.textContent = data.pronunciation;
         answerEl.textContent = data.answer;
-        explanationEl.innerHTML = data.explanation; // HTMLタグ(br)有効化
+        explanationEl.innerHTML = data.explanation;
         progressEl.textContent = `${currentIndex + 1} / ${cardData.length}`;
 
         startTimer();
         
-        // 自動再生したい場合はコメントアウトを外す
-        // playAudio(); 
+        // 自動再生したい場合は以下のコメントアウトを外す
+        // setTimeout(() => playAudio(), 300); 
     }, 200);
 }
 
@@ -311,7 +342,6 @@ function updateCategoryColor(id) {
 }
 
 function flipCard(event) {
-    // 音声ボタンクリック時は裏返さない
     if (event && event.target.closest('.audio-btn')) return;
 
     if (!cardElement.classList.contains('is-flipped')) {
