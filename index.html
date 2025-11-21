@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC 800点突破 必須単語200</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TOEIC 800点突破 必須単語</h1>
+            
+            <div class="filter-container">
+                <label for="unit-select">学習カテゴリ：</label>
+                <select id="unit-select" onchange="filterCards()">
+                    <option value="all">すべて (200問)</option>
+                    <option value="general">1. 頻出・重要語彙 (40問)</option>
+                    <option value="finance">2. 経理・財務・銀行 (40問)</option>
+                    <option value="hr">3. 人事・組織・採用 (40問)</option>
+                    <option value="marketing">4. 営業・広告・顧客 (40問)</option>
+                    <option value="production">5. 生産・物流・技術 (40問)</option>
+                </select>
+            </div>
+
+            <div class="timer-container">
+                <span class="timer-label">思考時間:</span>
+                <span id="timer">0.00</span>
+                <span class="timer-unit">秒</span>
+            </div>
+
+            <p id="progress">1 / 200</p>
+        </header>
+
+        <div class="card-container" onclick="flipCard(event)">
+            <div class="card" id="flashcard">
+                <div class="card-face card-front">
+                    <span class="category-tag" id="category">カテゴリ</span>
+                    
+                    <button id="audio-btn" class="audio-btn" onclick="playAudio(event)">
+                        <span class="material-icons">volume_up</span>
+                    </button>
+
+                    <p id="question">Word</p>
+                    <p id="pronunciation" class="pronunciation">/ ... /</p>
+                    <p class="instruction">タップして意味を確認</p>
+                </div>
+                <div class="card-face card-back">
+                    <p class="answer-label">意味</p>
+                    <p id="answer">答え</p>
+                    <div class="separator"></div>
+                    <p class="example-label">例文・解説</p>
+                    <p id="explanation" class="explanation">解説文</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" onclick="prevCard()">← 前へ</button>
+            <button class="nav-btn" onclick="shuffleCards()">シャッフル</button>
+            <button class="nav-btn" onclick="nextCard()">次へ →</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
